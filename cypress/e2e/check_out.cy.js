@@ -1,6 +1,34 @@
 /// <reference types="cypress" />
+import { faker } from '@faker-js/faker';
 
 const checkoutPage = require('../support/pages/checkoutPage');
+
+const ERROR_MESSAGES = {
+  firstNameRequired: 'O campo First Name deve ser prenchido',
+  lastNameRequired: 'O campo Last Name deve ser prenchido',
+  companyRequired: 'O campo Company deve ser prenchido',
+  emailRequired: 'O campo E-mail deve ser prenchido ou é inválido',
+  countryRequired: 'O campo Country deve ser prenchido',
+  cityRequired: 'O campo City deve ser prenchido',
+  zipCodeRequired: 'O campo Zip Code deve ser prenchido',
+  addressRequired: 'O campo Address deve ser prenchido',
+  notesRequired: 'O campo Additional Notes deve ser prenchido',
+  paymentRequired: 'Preencha os dados de pagamento!',
+  success: 'Order success!Congrats! Your order was created with sucess!'
+};
+
+const buildCheckoutData = (overrides = {}) => ({
+  firstName: faker.person.firstName(),
+  lastName: faker.person.lastName(),
+  company: faker.company.name(),
+  email: faker.internet.email(),
+  country: 'usa',
+  state: 'Aland Islands',
+  zipCode: faker.string.numeric(6),
+  address: faker.location.streetAddress(),
+  notes: faker.lorem.words(3),
+  ...overrides
+});
 
 describe('check_out', () => {
   beforeEach(() => {
@@ -9,78 +37,89 @@ describe('check_out', () => {
   });
 
   it('campo first name vazio', () => {
+    const data = buildCheckoutData({ firstName: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo First Name deve ser prenchido', '#errorMessageFirstName');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.firstNameRequired, '#errorMessageFirstName');
   });
 
   it('campo last name vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris' });
+    const data = buildCheckoutData({ lastName: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo Last Name deve ser prenchido', ':nth-child(2) > .form-group > #errorMessageFirstName');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.lastNameRequired, ':nth-child(2) > .form-group > #errorMessageFirstName');
   });
 
   it('campo empresa vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris', lastName: 'Terto' });
+    const data = buildCheckoutData({ company: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo Company deve ser prenchido');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.companyRequired);
   });
 
   it('campo email vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris', lastName: 'Terto', company: 'mtp' });
+    const data = buildCheckoutData({ email: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo E-mail deve ser prenchido ou é inválido');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.emailRequired);
   });
 
   it('campo country vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris', lastName: 'Terto', company: 'mtp', email: 'kterto@gmail.com' });
+    const data = buildCheckoutData({ country: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo Country deve ser prenchido');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.countryRequired);
   });
 
   it('campo state/city vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris', lastName: 'Terto', company: 'mtp', email: 'kterto@gmail.com', country: 'usa' });
+    const data = buildCheckoutData({ state: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo City deve ser prenchido');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.cityRequired);
   });
 
   it('campo zip code vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris', lastName: 'Terto', company: 'mtp', email: 'kterto@gmail.com', country: 'usa', state: 'Aland Islands' });
+    const data = buildCheckoutData({ zipCode: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo Zip Code deve ser prenchido');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.zipCodeRequired);
   });
 
   it('campo Address vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris', lastName: 'Terto', company: 'mtp', email: 'kterto@gmail.com', country: 'usa', state: 'Aland Islands', zipCode: '123456' });
+    const data = buildCheckoutData({ address: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo Address deve ser prenchido');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.addressRequired);
   });
 
   it('campo notes vazio', () => {
-    checkoutPage.fillCustomerData({ firstName: 'keris', lastName: 'Terto', company: 'mtp', email: 'kterto@gmail.com', country: 'usa', state: 'Aland Islands', zipCode: '123456', address: 'Calle A' });
+    const data = buildCheckoutData({ notes: '' });
+
+    checkoutPage.fillCustomerData(data);
     checkoutPage.submitCheckout();
-    checkoutPage.assertErrorMessage('O campo Additional Notes deve ser prenchido');
+    checkoutPage.assertErrorMessage(ERROR_MESSAGES.notesRequired);
   });
 
   it('Deve exibir uma mensagem ao clicar em Place order sem preencher os dados de pagamento', () => {
     checkoutPage.placeOrder();
-    checkoutPage.assertPaymentError('Preencha os dados de pagamento!');
+    checkoutPage.assertPaymentError(ERROR_MESSAGES.paymentRequired);
   });
 
   it('Finalizar compra', () => {
-    checkoutPage.fillCustomerData({
-      firstName: 'keris',
-      lastName: 'Terto',
-      company: 'mtp',
-      email: 'kterto@gmail.com',
-      country: 'usa',
-      state: 'Aland Islands',
-      zipCode: '123456',
-      address: 'Calle A',
-      notes: 'Cadastro'
-    });
+    const data = buildCheckoutData();
+
+    checkoutPage.fillCustomerData(data);
 
     checkoutPage.submitCheckout();
     checkoutPage.placeOrder();
-    checkoutPage.assertSuccessMessage('Order success!Congrats! Your order was created with sucess!');
+    checkoutPage.assertSuccessMessage(ERROR_MESSAGES.success);
   });
 });
