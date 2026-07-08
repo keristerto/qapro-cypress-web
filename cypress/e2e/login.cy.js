@@ -1,27 +1,31 @@
-describe("Login", () => {
+/// <reference types="cypress" />
 
-   it("Login com sucesso", () => {
-      cy.visit('https://automationpratice.com.br/login')
-      cy.get('#user').type('kterto@gmail.com')
-      cy.get('#password').type('123456')
-      cy.get('#btnLogin').click()
-      cy.get('#swal2-title')
-         .should('be.visible')
-         .should('have.text', 'Login realizado')
+const loginPage = require('../support/pages/loginPage');
 
-   })
-   it("Login com email inválido", () => {
-      cy.visit('https://automationpratice.com.br/login')
-      cy.get('#btnLogin').click()
-      cy.get('.invalid_input').should('be.visible').should('have.text', 'E-mail inválido.')
+describe('Login', () => {
+  beforeEach(() => {
+    loginPage.visit();
+  });
 
-   })
+  it('Login com email e senha vazios', () => {
+    loginPage.submitLogin();
+    loginPage.assertErrorMessage('E-mail inválido.');
+  });
 
-   it("Login com senha inválido", () => {
-      cy.visit('https://automationpratice.com.br/login')
-      cy.get('#user').type('kterto@gmail.com')
-      cy.get('#btnLogin').click()
-      cy.get('.invalid_input').should('be.visible').should('have.text', 'Senha inválida.')
+  it('Login com sucesso', () => {
+    loginPage.fillCredentials('kterto@gmail.com', '123456');
+    loginPage.submitLogin();
+    loginPage.assertSuccessMessage('Login realizado');
+  });
 
-   })
-})
+  it('Login com email inválido', () => {
+    loginPage.submitLogin();
+    loginPage.assertErrorMessage('E-mail inválido.');
+  });
+
+  it('Login com senha inválido', () => {
+    loginPage.fillCredentials('kterto@gmail.com');
+    loginPage.submitLogin();
+    loginPage.assertErrorMessage('Senha inválida.');
+  });
+});
